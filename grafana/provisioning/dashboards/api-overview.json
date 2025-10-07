@@ -1,0 +1,76 @@
+{
+  "id": null,
+  "uid": "api-overview",
+  "title": "API Overview",
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "editable": true,
+  "refresh": "10s",
+  "time": { "from": "now-15m", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "method",
+        "label": "HTTP Method",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "query": "label_values(api_requests_total, method)",
+        "includeAll": true,
+        "multi": true,
+        "refresh": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Req/s (all paths)",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(rate(api_requests_total{method=~\"$method\"}[1m]))", "legendFormat": "req/s" }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "" } }
+    },
+    {
+      "type": "stat",
+      "title": "Error rate (all paths)",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(rate(api_errors_total{method=~\"$method\"}[1m])) / sum(rate(api_requests_total{method=~\"$method\"}[1m]))", "legendFormat": "error rate" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] }
+    },
+    {
+      "type": "timeseries",
+      "title": "Req/s by path",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum by (path) (rate(api_requests_total{method=~\"$method\"}[1m]))", "legendFormat": "{{path}}" }
+      ]
+    },
+    {
+      "type": "bargauge",
+      "title": "Requests by status (last 5m)",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(increase(api_requests_status_total{method=~\"$method\"}[5m])) by (status)", "legendFormat": "{{status}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Latency p90/p99 (ms) - all paths",
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
+      "targets": [
+        { "expr": "histogram_quantile(0.90, sum by (le) (rate(api_request_latency_seconds_bucket{method=~\"$method\"}[1m]))) * 1000", "legendFormat": "p90" },
+        { "expr": "histogram_quantile(0.99, sum by (le) (rate(api_request_latency_seconds_bucket{method=~\"$method\"}[1m]))) * 1000", "legendFormat": "p99" }
+      ]
+    }
+  ]
+}

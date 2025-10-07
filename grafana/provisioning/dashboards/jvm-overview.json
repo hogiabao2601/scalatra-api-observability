@@ -1,0 +1,74 @@
+{
+  "id": null,
+  "uid": "jvm-overview",
+  "title": "JVM Overview",
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "editable": true,
+  "refresh": "10s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Heap / Non-heap Used (bytes)",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] },
+      "targets": [
+        { "expr": "sum(jvm_memory_bytes_used{area=\"heap\"})", "legendFormat": "heap used" },
+        { "expr": "sum(jvm_memory_bytes_used{area=\"nonheap\"})", "legendFormat": "nonheap used" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Heap Usage by Pool (bytes)",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] },
+      "targets": [
+        { "expr": "sum by (pool) (jvm_memory_pool_bytes_used{area=\"heap\"})", "legendFormat": "{{pool}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "GC collection time (s) and count (rate per min)",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(rate(jvm_gc_collection_seconds_sum[1m]))", "legendFormat": "gc seconds/s" },
+        { "expr": "sum(rate(jvm_gc_collection_seconds_count[1m]))", "legendFormat": "gc count/s" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Live / Daemon Threads",
+      "gridPos": { "x": 12, "y": 8, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "jvm_threads_live_threads", "legendFormat": "live" },
+        { "expr": "jvm_threads_daemon_threads", "legendFormat": "daemon" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Process CPU (cores)",
+      "gridPos": { "x": 18, "y": 8, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "cores" }, "overrides": [] },
+      "targets": [
+        { "expr": "rate(process_cpu_seconds_total[1m])", "legendFormat": "process cpu" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Classes Loaded",
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "jvm_classes_loaded_classes", "legendFormat": "loaded" },
+        { "expr": "jvm_classes_loaded_total", "legendFormat": "loaded total" }
+      ]
+    }
+  ]
+}
